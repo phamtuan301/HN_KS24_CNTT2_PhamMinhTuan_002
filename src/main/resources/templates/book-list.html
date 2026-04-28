@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách sách</title>
+</head>
+<body>
+
+<h2>Quản lý Sách</h2>
+
+<a th:href="@{/books/create}">+ Thêm sách</a>
+
+<form method="get" th:action="@{/books}">
+    <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm title/author">
+    <button type="submit">Search</button>
+</form>
+
+<table border="1">
+    <tr>
+        <th>STT</th>
+        <th>
+            <a th:href="@{/books(sortField='title',sortDir=${sortDir=='asc'?'desc':'asc'},keyword=${keyword})}">
+                Tiêu đề
+            </a>
+        </th>
+        <th>Tác giả</th>
+        <th>ISBN</th>
+        <th>
+            <a th:href="@{/books(sortField='publicationYear',sortDir=${sortDir=='asc'?'desc':'asc'},keyword=${keyword})}">
+                Năm XB
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/books(sortField='price',sortDir=${sortDir=='asc'?'desc':'asc'},keyword=${keyword})}">
+                Giá
+            </a>
+        </th>
+        <th>Thao tác</th>
+    </tr>
+
+    <tr th:if="${bookPage.content.isEmpty()}">
+        <td colspan="7">Chưa có sách nào trong thư viện.</td>
+    </tr>
+
+    <tr th:each="book, stat : ${bookPage.content}">
+        <td th:text="${stat.index + 1}"></td>
+        <td th:text="${book.title}"></td>
+        <td th:text="${book.author}"></td>
+        <td th:text="${book.isbn}"></td>
+        <td th:text="${book.publicationYear}"></td>
+        <td th:text="${book.price}"></td>
+        <td>
+            <a th:href="@{/books/edit/{id}(id=${book.id})}">Sửa</a>
+            <a th:href="@{/books/delete/{id}(id=${book.id})}"
+               onclick="return confirm('Xác nhận xóa?')">Xóa</a>
+        </td>
+    </tr>
+</table>
+
+<div>
+    <a th:if="${bookPage.hasPrevious()}"
+       th:href="@{/books(page=${bookPage.number-1},keyword=${keyword},sortField=${sortField},sortDir=${sortDir})}">
+        Previous
+    </a>
+
+    Trang [[${bookPage.number+1}]] / [[${bookPage.totalPages}]]
+
+    <a th:if="${bookPage.hasNext()}"
+       th:href="@{/books(page=${bookPage.number+1},keyword=${keyword},sortField=${sortField},sortDir=${sortDir})}">
+        Next
+    </a>
+</div>
+
+</body>
+</html>
